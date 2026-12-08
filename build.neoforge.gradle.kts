@@ -77,10 +77,14 @@ tasks.shadowJar {
 }
 
 tasks.jar {
-    from("LICENSE")
+    from(rootProject.file("LICENSE"))
     dependsOn(tasks.shadowJar)
     from(zipTree(tasks.shadowJar.get().archiveFile)) {
         exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
+    }
+    val mainOutputDirs = sourceSets.main.get().output.files
+    exclude { element ->
+        mainOutputDirs.any { element.file.toPath().startsWith(it.toPath()) }
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }

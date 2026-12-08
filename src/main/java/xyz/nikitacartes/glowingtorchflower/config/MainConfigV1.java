@@ -28,8 +28,41 @@ public class MainConfigV1 extends ConfigTemplate {
         if (config == null) {
             config = new MainConfigV1();
             config.save();
+            return config;
+        }
+        if (config.clamp()) {
+            config.save();
         }
         return config;
+    }
+
+    private static int clamp(int value) {
+        return Math.max(0, Math.min(15, value));
+    }
+
+    private boolean clamp() {
+        boolean changed = false;
+        int clamped = clamp(torchflowerBrightness);
+        if (clamped != torchflowerBrightness) {
+            torchflowerBrightness = clamped;
+            changed = true;
+        }
+        clamped = clamp(torchflowerPotBrightness);
+        if (clamped != torchflowerPotBrightness) {
+            torchflowerPotBrightness = clamped;
+            changed = true;
+        }
+        clamped = clamp(torchflowerStage1Brightness);
+        if (clamped != torchflowerStage1Brightness) {
+            torchflowerStage1Brightness = clamped;
+            changed = true;
+        }
+        clamped = clamp(torchflowerStage2Brightness);
+        if (clamped != torchflowerStage2Brightness) {
+            torchflowerStage2Brightness = clamped;
+            changed = true;
+        }
+        return changed;
     }
 
     protected String handleTemplate() throws IOException {

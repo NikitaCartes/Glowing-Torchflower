@@ -46,7 +46,7 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.jar {
-    from("LICENSE")
+    from(rootProject.file("LICENSE"))
 }
 
 val modExpansions = mapOf(

@@ -1,7 +1,9 @@
 ### Release notes:
 #### Add
-- 26.2 support
-- Added NeoForge support
+- 26.3, 26.4 support
+
+#### Fix
+- Clamp brightness values to 0-15 (out-of-range config values are corrected on load)
 
 ---
 
