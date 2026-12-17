@@ -1,6 +1,11 @@
 package xyz.nikitacartes.glowingtorchflower.mixin;
 
+//? if forge {
+/*import net.minecraft.world.flag.FeatureFlag;
+import org.spongepowered.asm.mixin.injection.Redirect;
+*///?} else {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//?}
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TorchflowerCropBlock;
@@ -34,14 +39,14 @@ public class BlocksMixin {
                     target = "Lnet/minecraft/references/BlockItemIds;TORCHFLOWER:Lnet/minecraft/references/BlockItemId;"),
                     to = @At(value = "FIELD", opcode = Opcodes.GETSTATIC,
                     target = "Lnet/minecraft/references/BlockItemIds;POPPY:Lnet/minecraft/references/BlockItemId;")))
-    //?} elif >=1.20 {
+    //?} elif >=1.20 && !forge {
     /*@ModifyExpressionValue(method = "<clinit>", require = 1,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;of()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;",
                     ordinal = 0),
             slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=torchflower"),
                     to = @At(value = "CONSTANT", args = "stringValue=poppy")))
-    *///?} else {
+    *///?} elif !forge {
     /*@ModifyExpressionValue(method = "<clinit>", require = 1,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;of(Lnet/minecraft/world/level/material/Material;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;",
@@ -49,12 +54,30 @@ public class BlocksMixin {
             slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=torchflower"),
                     to = @At(value = "CONSTANT", args = "stringValue=poppy")))
     *///?}
+    //? if !forge {
     private static BlockBehaviour.Properties modifyTorchflower(BlockBehaviour.Properties properties) {
         if (config == null) {
             config = MainConfigV1.load();
         }
         return properties.lightLevel(blockState -> config.torchflowerBrightness);
     }
+    //?}
+
+    //? if forge {
+    /*// Forge has no MixinExtras; redirect the properties call instead.
+    @Redirect(method = "<clinit>", require = 1,
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;of()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;",
+                    ordinal = 0),
+            slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=torchflower"),
+                    to = @At(value = "CONSTANT", args = "stringValue=poppy")))
+    private static BlockBehaviour.Properties modifyTorchflowerForge() {
+        if (config == null) {
+            config = MainConfigV1.load();
+        }
+        return BlockBehaviour.Properties.of().lightLevel(blockState -> config.torchflowerBrightness);
+    }
+    *///?}
 
     // 1.20 to 1.21.1 build the flower pot in a shared Blocks.flowerPot helper, so the
     // injection filters on the potted block. From 1.21.2 on the pot properties come from
@@ -82,6 +105,22 @@ public class BlocksMixin {
             slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=potted_torchflower"),
                     to = @At(value = "CONSTANT", args = "stringValue=potted_oak_sapling")))
     private static BlockBehaviour.Properties modifyPottedTorchflower(BlockBehaviour.Properties properties) {
+        if (config == null) {
+            config = MainConfigV1.load();
+        }
+        return properties.lightLevel(blockState -> config.torchflowerPotBrightness);
+    }
+    *///?} elif forge {
+    /*// Forge has no MixinExtras; redirect the properties call and read the block argument.
+    @Redirect(method = "flowerPot", require = 1,
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;of()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;",
+                    ordinal = 0))
+    private static BlockBehaviour.Properties modifyPottedTorchflower(Block block, FeatureFlag[] flags) {
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of();
+        if (block != Blocks.TORCHFLOWER) {
+            return properties;
+        }
         if (config == null) {
             config = MainConfigV1.load();
         }
@@ -125,7 +164,26 @@ public class BlocksMixin {
                     target = "Lnet/minecraft/references/BlockItemIds;TORCHFLOWER_CROP:Lnet/minecraft/references/BlockItemId;"),
                     to = @At(value = "FIELD", opcode = Opcodes.GETSTATIC,
                     target = "Lnet/minecraft/references/BlockItemIds;PITCHER_CROP:Lnet/minecraft/references/BlockItemId;")))
-    //?} elif >=1.20 {
+    //?} elif forge {
+    /*// Forge has no MixinExtras; redirect the properties call instead.
+    @Redirect(method = "<clinit>", require = 1,
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;of()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;",
+                    ordinal = 0),
+            slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=torchflower_crop"),
+                    to = @At(value = "CONSTANT", args = "stringValue=pitcher_crop")))
+    private static BlockBehaviour.Properties modifyTorchflowerCropForge() {
+        if (config == null) {
+            config = MainConfigV1.load();
+        }
+        return BlockBehaviour.Properties.of().lightLevel(blockState -> switch (blockState.getValue(TorchflowerCropBlock.AGE)) {
+            case 0 -> config.torchflowerStage1Brightness;
+            case 1 -> config.torchflowerStage2Brightness;
+            case 2 -> config.torchflowerBrightness;
+            default -> config.torchflowerBrightness;
+        });
+    }
+    *///?} elif >=1.20 {
     /*@ModifyExpressionValue(method = "<clinit>", require = 1,
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;of()Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;",
@@ -140,6 +198,7 @@ public class BlocksMixin {
             slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=torchflower_crop"),
                     to = @At(value = "CONSTANT", args = "stringValue=beetroots")))
     *///?}
+    //? if !forge {
     private static BlockBehaviour.Properties modifyTorchflowerCrop(BlockBehaviour.Properties properties) {
         if (config == null) {
             config = MainConfigV1.load();
@@ -154,5 +213,6 @@ public class BlocksMixin {
             default -> config.torchflowerBrightness;
         });
     }
+    //?}
 
 }

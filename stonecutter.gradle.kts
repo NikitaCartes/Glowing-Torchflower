@@ -6,7 +6,13 @@ plugins {
 stonecutter active "26.2-fabric"
 
 stonecutter parameters {
-    constants.match(current.project.substringAfterLast('-'), "fabric", "neoforge")
+    val loader = current.project.substringAfterLast('-')
+    constants.match(loader, "fabric", "neoforge", "forge")
+
+    // Forge 1.20.1 shares the loader-agnostic code with different loader packages.
+    replacements.string(loader == "forge") {
+        replace("net.neoforged.fml.loading.FMLPaths", "net.minecraftforge.fml.loading.FMLPaths")
+    }
 }
 
 stonecutter.tasks {

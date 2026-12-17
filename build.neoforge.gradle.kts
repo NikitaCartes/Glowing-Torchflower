@@ -41,7 +41,7 @@ neoForge {
 
 val mixinExtras = "io.github.llamalad7:mixinextras-neoforge:${property("mixinextras_version")}"
 
-val shaded: Configuration by configurations.creating
+val shaded = configurations.create("shaded")
 configurations {
     compileOnly { extendsFrom(shaded) }
     runtimeOnly { extendsFrom(shaded) }
@@ -99,7 +99,7 @@ val modExpansions = mapOf(
 tasks.processResources {
     inputs.properties(modExpansions)
     filesMatching("META-INF/neoforge.mods.toml") { expand(modExpansions) }
-    exclude("fabric.mod.json")
+    exclude("fabric.mod.json", "META-INF/mods.toml", "pack.mcmeta")
 }
 
 tasks.named("createMinecraftArtifacts") {

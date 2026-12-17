@@ -1,6 +1,6 @@
 mod_id = "glowing-torchflower"
 mod_name = "Glowing Torchflower"
-mod_version = "1.4.2"
+mod_version = "1.4.3"
 
 hocon_version = "4.1.2"
 commons_text_version = "1.10.0"
@@ -81,3 +81,12 @@ java_version = "25"
 supported_minecraft_version = "[26.2,)"
 display_name = "[26.2+]"
 supported_versions = "26.2,26.3,26.4"
+
+# Forge - versions: https://files.minecraftforge.net/
+[forge."1.20.1"]
+minecraft_version = "1.20.1"
+forge_version = "47.4.29"
+java_version = "17"
+supported_minecraft_version = "[1.20.1,1.20.2)"
+display_name = "[Forge 1.20.1]"
+supported_versions = "1.20.1"
